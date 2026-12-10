@@ -14,7 +14,12 @@ export function Labels({ only, cutaway }: { only?: LabelDef['layer'][]; cutaway:
   return (
     <>
       {labelDefs
-        .filter((l) => (only ? only.includes(l.layer) : l.layer === 'prevodni' ? layers.prevodni || mode === 'prevodni' : layers[l.layer]))
+        .filter((l) => {
+          if (only) return only.includes(l.layer)
+          // v režimu převodního systému jen jeho části a dutiny – ostatní popisky by je překrývaly
+          if (mode === 'prevodni') return l.layer === 'prevodni' || l.layer === 'svalovina'
+          return layers[l.layer]
+        })
         .filter((l) => !l.cutOnly || cutaway)
         .map((l) => (
           <Html key={l.id} position={l.at} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
