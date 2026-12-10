@@ -19,7 +19,8 @@ export function Pick({ id, children, disabled }: PickProps) {
 
   const onClick = useCallback(
     (e: ThreeEvent<MouseEvent>) => {
-      if (disabled) return
+      // tažení (otáčení modelu) není kliknutí
+      if (disabled || e.delta > 4) return
       e.stopPropagation()
       select(id)
     },

@@ -18,7 +18,7 @@ export const labelDefs: LabelDef[] = [
   { id: 'leva-komora', at: [1.35, -1.1, -0.1], layer: 'svalovina' },
   { id: 'septum', at: [-0.05, -0.75, 0.1], short: 'Přepážka', layer: 'svalovina', cutOnly: true },
   { id: 'trikuspidalni', at: [-0.8, 0.4, 0.6], short: 'Trikuspidální chl.', layer: 'chlopne' },
-  { id: 'mitralni', at: [0.75, 0.2, -0.4], short: 'Mitrální chl.', layer: 'chlopne' },
+  { id: 'mitralni', at: [0.95, 0.1, -0.35], short: 'Mitrální chl.', layer: 'chlopne' },
   { id: 'aortalni', at: [0.3, 0.32, -0.05], short: 'Aortální chl.', layer: 'chlopne' },
   { id: 'pulmonalni', at: [-0.35, 0.8, 0.6], short: 'Pulmonální chl.', layer: 'chlopne' },
   { id: 'horni-duta-zila', at: [-0.8, 2.45, -0.1], short: 'Horní dutá žíla', layer: 'cevy' },

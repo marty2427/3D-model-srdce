@@ -49,16 +49,26 @@ npm run lint
 npm run build
 ```
 
-Výstup je statický v adresáři `dist/`. V Cloudflare Pages nastavte:
+Výstup je statický v adresáři `dist/` (žádný server, žádné proměnné prostředí). Node 22 (viz `.nvmrc`).
 
-- Build command: `npm run build`
-- Build output directory: `dist`
+### Varianta A – propojení repozitáře v Cloudflare (nejjednodušší)
 
-Soubory `public/_redirects` (SPA fallback) a `public/_headers` se do buildu kopírují automaticky.
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
+2. Vyberte repozitář `3D-model-srdce` a jako produkční větev tu, na které je kód (výchozí větev repozitáře).
+3. Build command: `npm run build`, Build output directory: `dist`.
+4. **Save and Deploy**. Každý další push se nasadí sám; adresa bude `https://<název-projektu>.pages.dev`.
+
+### Varianta B – GitHub Actions
+
+Workflow `.github/workflows/deploy.yml` při každém pushi zkontroluje typy, lint a build. Pokud jsou v repozitáři
+(Settings → Secrets and variables → Actions) nastavená tajemství `CLOUDFLARE_API_TOKEN` (oprávnění *Cloudflare Pages: Edit*)
+a `CLOUDFLARE_ACCOUNT_ID`, výsledek rovnou nasadí do projektu `3d-model-srdce`.
+
+Použijte jen jednu z variant, jinak se bude nasazovat dvakrát.
 
 ## Struktura kódu
 
-- `src/three/` – 3D model (geometrie cév a dutin, chlopně, převodní systém, částice krve, léze, stent, bypassy, kardiostimulátor, vložený řez cévou)
+- `src/three/` – 3D model (tělo srdce z SDF, deformace tepu ve vertex shaderu `deform.ts`, chlopně, převodní systém, částice krve, léze, stent, bypassy, kardiostimulátor, vložený řez cévou)
 - `src/lib/` – kinematika cyklu, hodiny srdce, generátor EKG, parametry patologií
 - `src/data/` – české texty: struktury, slovníček, nemoci, kroky infarktu, léčba, prevence
 - `src/modes/` – UI jednotlivých režimů (levé menu, pravý panel, časová osa)

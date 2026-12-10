@@ -1,47 +1,73 @@
 import { Suspense, useEffect, useRef } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, OrbitControls } from '@react-three/drei'
-import { EffectComposer, N8AO, SMAA } from '@react-three/postprocessing'
+import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
 import { getBackgroundMap } from './textures'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useStore } from '../store'
 import { HeartModel } from './HeartModel'
 
-const BASE_DISTANCE = 7.2
+const BASE_DISTANCE = 8.1
+const HOME_TARGET = new THREE.Vector3(0, 0.32, 0)
+const HOME_DIR = new THREE.Vector3(0.45, 0.63, 8.1).normalize()
 
 function Controls() {
   const ref = useRef<OrbitControlsImpl>(null)
   const resetSignal = useStore((s) => s.resetSignal)
   const { camera, size } = useThree()
 
-  // přizpůsobení vzdálenosti kamery poměru stran (na výšku je třeba oddálit)
+  // Přizpůsobení vzdálenosti kamery poměru stran (na výšku je třeba oddálit). Při změně velikosti plátna
+  // (např. otevření panelu) se zachová uživatelův úhel i relativní přiblížení; mění se jen měřítko
+  // a výchozí poloha pro „Reset pohledu“.
+  const fit = useRef(0)
   useEffect(() => {
-    const aspect = size.width / Math.max(1, size.height)
-    const dist = aspect >= 1 ? BASE_DISTANCE : BASE_DISTANCE / Math.pow(aspect, 0.85)
     const c = ref.current
     if (!c) return
-    const dir = camera.position.clone().sub(c.target).normalize()
-    camera.position.copy(c.target).addScaledVector(dir, dist)
+    const aspect = size.width / Math.max(1, size.height)
+    const next = aspect >= 1 ? BASE_DISTANCE : BASE_DISTANCE / Math.pow(aspect, 0.85)
+    if (fit.current === 0) {
+      camera.position.copy(HOME_TARGET).addScaledVector(HOME_DIR, next)
+    } else {
+      const offset = camera.position.clone().sub(c.target).multiplyScalar(next / fit.current)
+      camera.position.copy(c.target).add(offset)
+    }
+    fit.current = next
+    c.target0.copy(HOME_TARGET)
+    c.position0.copy(HOME_TARGET).addScaledVector(HOME_DIR, next)
     camera.updateProjectionMatrix()
-    c.saveState()
     c.update()
   }, [size.width, size.height, camera])
 
+  // plynulý návrat kamery do výchozí polohy
+  const resetting = useRef(false)
   useEffect(() => {
-    if (resetSignal > 0) ref.current?.reset()
+    if (resetSignal > 0) resetting.current = true
   }, [resetSignal])
+  useFrame((_, delta) => {
+    const c = ref.current
+    if (!resetting.current || !c) return
+    const k = 1 - Math.exp(-Math.min(delta, 0.1) * 7)
+    camera.position.lerp(c.position0, k)
+    c.target.lerp(c.target0, k)
+    c.update()
+    if (camera.position.distanceTo(c.position0) < 0.01 && c.target.distanceTo(c.target0) < 0.01) resetting.current = false
+  })
   return (
     <OrbitControls
       ref={ref}
       makeDefault
-      target={[0, 0.35, 0]}
+      target={[0, 0.32, 0]}
       enableDamping
       dampingFactor={0.08}
       minDistance={2.5}
-      maxDistance={14}
+      maxDistance={24}
       enablePan
       panSpeed={0.8}
+      onStart={() => {
+        resetting.current = false
+      }}
     />
   )
 }
@@ -60,14 +86,21 @@ function Background() {
 }
 
 /** Ambientní okluze a vyhlazení – jen na výkonnějších zařízeních. */
+/** Dotyková / mobilní zařízení: bez postprocessingu (výkon). Rozhoduje se podle zařízení, ne podle šířky plátna,
+ *  aby se vzhled neměnil při otevření postranního panelu. */
+const lowPower =
+  typeof window !== 'undefined' &&
+  (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.matchMedia?.('(pointer: coarse)').matches || new URLSearchParams(location.search).get('ao') === '0')
+
 function Effects() {
-  const { size } = useThree()
-  const small = size.width < 800 || (typeof navigator !== 'undefined' && /Android|iPhone|iPad/i.test(navigator.userAgent))
-  const disabled = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ao') === '0'
-  if (small || disabled) return null
+  if (lowPower) return null
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      <N8AO aoRadius={0.45} intensity={2.4} distanceFalloff={0.8} quality="medium" halfRes />
+      <N8AO aoRadius={0.5} intensity={2.2} distanceFalloff={0.8} quality="medium" halfRes />
+      {/* záře jen u svítících prvků (šíření vzruchu, částice krve) */}
+      <Bloom mipmapBlur luminanceThreshold={0.62} luminanceSmoothing={0.3} intensity={0.75} radius={0.72} />
+      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+      <Vignette offset={0.25} darkness={0.55} />
       <SMAA />
     </EffectComposer>
   )
@@ -113,11 +146,13 @@ export function Scene() {
   const select = useStore((s) => s.select)
   return (
     <Canvas
-      camera={{ position: [0.4, 0.9, 7.2], fov: 38, near: 0.1, far: 100 }}
+      camera={{ position: [0.45, 0.95, 8.1], fov: 38, near: 0.1, far: 100 }}
       dpr={[1, 2]}
       shadows
-      gl={{ antialias: true, localClippingEnabled: true, powerPreference: 'high-performance' }}
-      onPointerMissed={() => select(null)}
+      gl={{ antialias: true, localClippingEnabled: true, powerPreference: 'high-performance', toneMapping: THREE.NeutralToneMapping }}
+      onPointerMissed={() => {
+        if (useStore.getState().selected) select(null)
+      }}
       style={{ background: '#0b0f17' }}
     >
       <Background />

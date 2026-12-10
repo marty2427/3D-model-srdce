@@ -9,6 +9,7 @@ export function Btn({
   return (
     <button
       type="button"
+      aria-pressed={active}
       className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-2 disabled:opacity-40 ${
         active
           ? 'border-accent/70 bg-accent/20 text-white'

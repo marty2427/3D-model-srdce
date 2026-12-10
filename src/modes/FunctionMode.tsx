@@ -19,6 +19,7 @@ export function FunctionTimeline() {
   const speed = useStore((s) => s.speed)
   const setSpeed = useStore((s) => s.setSpeed)
   const cycleStep = useStore((s) => s.cycleStep)
+  const heartPaused = useStore((s) => s.heartPaused)
   const setCycleStep = useStore((s) => s.setCycleStep)
   const live = useCyclePhaseIndex()
   const current = cycleStep ?? live
@@ -35,7 +36,7 @@ export function FunctionTimeline() {
     if (cycleStep !== null) {
       setCycleStep(null)
       setPlaying(true)
-    } else setPlaying(!playing)
+    } else setPlaying(heartPaused ? true : !playing)
   }
 
   return (
@@ -43,7 +44,7 @@ export function FunctionTimeline() {
       steps={cyclePhases.map((p) => ({ name: p.name, from: p.from, to: p.to }))}
       current={current}
       onStep={onStep}
-      playing={playing && cycleStep === null}
+      playing={playing && cycleStep === null && !heartPaused}
       onPlayToggle={onPlayToggle}
       speed={speed}
       speeds={SPEEDS}
@@ -53,7 +54,7 @@ export function FunctionTimeline() {
       label={
         cycleStep !== null
           ? `Krokování: smyčka fáze „${cyclePhases[cycleStep].name}“ – ▶ spustí celý cyklus`
-          : `Srdeční cyklus • ${Math.round(60 / heartClock.beatLength)} tepů/min (zpomaleno ${speed}×)`
+          : `Srdeční cyklus • ${Math.round(60 / heartClock.beatLength)} tepů/min ${speed < 1 ? ` (zpomaleno ${speed.toLocaleString('cs-CZ')}×)` : ''}`
       }
     />
   )

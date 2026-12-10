@@ -12,7 +12,7 @@ export const infarctSteps: InfarctStep[] = [
     title: 'Zdravá věnčitá tepna',
     short: 'Zdravá tepna',
     text:
-      'Stěna tepny má tři vrstvy: vnitřní hladkou výstelku (intima, [[endokard|endotel]]), svalovou střední vrstvu (media) a zevní vazivo (adventicie). ' +
+      'Stěna tepny má tři vrstvy: vnitřní hladkou výstelku (intima, [[endotel|endotel]]), svalovou střední vrstvu (media) a zevní vazivo (adventicie). ' +
       'Průsvit ([[lumen]]) je volný, krev proudí bez odporu a svalovina srdce dostává tolik kyslíku, kolik potřebuje – v klidu i při zátěži.',
     watch: 'Na vloženém řezu cévou vidíte hladkou výstelku a volný tok krve. RIA na modelu je celá jasně červená.',
   },
@@ -25,7 +25,7 @@ export const infarctSteps: InfarctStep[] = [
     watch: 'Žluté částice (LDL) pronikají do stěny a plát pod výstelkou roste. Zatím nebolí a průtok je téměř normální.',
   },
   {
-    title: 'Zúžení lumen – námahová angina pectoris',
+    title: 'Zúžení průsvitu – námahová angina pectoris',
     short: 'Zúžení, angina',
     text:
       '[[plat|Plát]] zužuje průsvit o více než 70 %. V klidu krev ještě protéká, ale při námaze potřebuje svalovina 3–5× více kyslíku a zúžená tepna to nedokáže dodat. ' +

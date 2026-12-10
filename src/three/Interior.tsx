@@ -56,7 +56,7 @@ export function VentricleCavity({ e, color, f, dil = 1, seed }: CavityProps) {
   return (
     <group position={e.center} rotation={[0, 0, e.rotZ]}>
       <mesh geometry={geo} scale={[e.scale[0] * f * dil, e.scale[1] * f * dil, e.scale[2] * f * dil]}>
-        <HeartMaterial color={color} side={THREE.BackSide} transparentOpacity={0.08} roughness={0.85} clearcoat={0.1} bump={0.01} />
+        <HeartMaterial color={color} side={THREE.BackSide} transparentOpacity={0.08} roughness={0.85} clearcoat={0.1} bump={0.01} inner rim={0.12} />
       </mesh>
     </group>
   )
@@ -76,10 +76,10 @@ function Papillary({ base, tip, radius, chordaeTo, color }: { base: V3; tip: V3;
     <group>
       <mesh position={pos} quaternion={quat}>
         <cylinderGeometry args={[radius * 0.45, radius, len, 12, 1]} />
-        <HeartMaterial color={color} roughness={0.8} clearcoat={0.1} />
+        <HeartMaterial color={color} roughness={0.8} clearcoat={0.1} inner />
       </mesh>
       {chordaeTo.map((c, i) => (
-        <Vessel key={i} points={[tip, [(tip[0] + c[0]) / 2, (tip[1] + c[1]) / 2 + 0.02, (tip[2] + c[2]) / 2], c]} radius={0.008} color="#f3e3d3" segments={8} radial={5} alwaysOpaque />
+        <Vessel key={i} points={[tip, [(tip[0] + c[0]) / 2, (tip[1] + c[1]) / 2 + 0.02, (tip[2] + c[2]) / 2], c]} radius={0.008} color="#f3e3d3" segments={8} radial={5} alwaysOpaque inner />
       ))}
     </group>
   )
@@ -123,7 +123,7 @@ export function RightVentricleInterior({ f, dil }: { f: number; dil: number }) {
     <group>
       <Papillary base={anterior.base} tip={anterior.tip} radius={0.085} chordaeTo={chordae(anterior.tip)} color="#8f3036" />
       <Papillary base={posterior.base} tip={posterior.tip} radius={0.07} chordaeTo={chordae(posterior.tip)} color="#8f3036" />
-      <Vessel points={band} radius={0.045} color="#8f3036" segments={16} radial={8} roughness={0.8} />
+      <Vessel points={band} radius={0.045} color="#8f3036" segments={16} radial={8} roughness={0.8} inner />
     </group>
   )
 }

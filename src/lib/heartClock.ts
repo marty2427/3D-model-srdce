@@ -25,6 +25,8 @@ export const heartClock = {
 }
 
 let lastFrame = 0
+let lastBpm = 70
+const MIN_LOOP = 1.8
 
 /** Posune hodiny o reálný čas. Volá se jednou za snímek. */
 export function tickHeartClock(
@@ -41,20 +43,32 @@ export function tickHeartClock(
   lastFrame = now
   heartClock.speed = speed
   heartClock.bpm = rhythm.bpm
+  // změna rytmu (jiná nemoc, jiný režim) se projeví hned, ne až po doběhnutí stahu
+  if (rhythm.bpm !== lastBpm) {
+    lastBpm = rhythm.bpm
+    heartClock.beatLength = 60 / rhythm.bpm
+  }
   if (!playing) {
     heartClock.dt = 0
+    return
+  }
+  if (range) {
+    // krokování: fáze se cyklí v úseku. Krátké úseky (Hisův svazek = 2 % cyklu) by se opakovaly
+    // mnohokrát za sekundu, proto smyčka trvá nejméně MIN_LOOP sekund reálného času.
+    const span = range[1] - range[0]
+    const rate = Math.min(speed / heartClock.beatLength, span / MIN_LOOP)
+    const dPhase = realDt * rate
+    heartClock.dt = dPhase * heartClock.beatLength
+    heartClock.time += heartClock.dt
+    let ph = heartClock.phase + dPhase
+    if (ph < range[0] || ph >= range[1]) ph = range[0]
+    heartClock.phase = ph
     return
   }
   const dt = realDt * speed
   heartClock.dt = dt
   heartClock.time += dt
-  const step = dt / heartClock.beatLength
-  let phase = heartClock.phase + step
-  if (range) {
-    if (phase < range[0] || phase >= range[1]) phase = range[0]
-    heartClock.phase = phase
-    return
-  }
+  let phase = heartClock.phase + dt / heartClock.beatLength
   if (phase >= 1) {
     phase -= 1
     heartClock.beat += 1

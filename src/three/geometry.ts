@@ -118,6 +118,16 @@ export function taperedTube(points: V3[], radiusFn: (t: number, angle: number) =
   }
   pos.needsUpdate = true
   geo.computeVertexNormals()
+  // šev trubice: první a poslední vrchol prstence leží na stejném místě, ale normály se počítají zvlášť.
+  // Sjednotíme je, jinak se při posunu podél normály (pulzová vlna) šev rozevře.
+  const nor = geo.attributes.normal as THREE.BufferAttribute
+  for (let i = 0; i <= segments; i++) {
+    const a = i * (radial + 1)
+    const b = a + radial
+    tmpV.set(nor.getX(a) + nor.getX(b), nor.getY(a) + nor.getY(b), nor.getZ(a) + nor.getZ(b)).normalize()
+    nor.setXYZ(a, tmpV.x, tmpV.y, tmpV.z)
+    nor.setXYZ(b, tmpV.x, tmpV.y, tmpV.z)
+  }
   return geo
 }
 

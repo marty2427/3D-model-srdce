@@ -65,7 +65,7 @@ export const treatments: Record<TreatmentId, TreatmentInfo> = {
         title: 'Obnovení průtoku',
         short: 'Průtok obnoven',
         text:
-          'Krev opět volně proudí k svalovině. Bolest ustupuje během minut, elevace ST na EKG se zmenšují. Část svaloviny se zachránila („čas jsou svaly“). ' +
+          'Krev opět volně proudí ke svalovině. Bolest ustupuje během minut, elevace ST na EKG se zmenšují. Část svaloviny se zachránila („čas jsou svaly“). ' +
           'Následuje 6–12 měsíců duální [[antiagregace|antiagregační léčby]], [[statin]], [[beta-blokator|betablokátor]], ACE inhibitor a kardiorehabilitace.',
         watch: 'Částice krve opět protékají řezem i celou RIA na modelu, přední stěna se zbarvuje zpět a EKG se normalizuje.',
       },
@@ -85,7 +85,7 @@ export const treatments: Record<TreatmentId, TreatmentInfo> = {
     name: 'Aortokoronární bypass (CABG)',
     short: 'Chirurgické přemostění zúžené tepny vlastní cévou pacienta.',
     intro:
-      '[[cabg|Bypass]] „obchází“ zúžení: štěp přivede krev z aorty nebo z hrudní tepny do věnčité tepny až za místo uzávěru. Operuje se v celkové anestezii, obvykle přes hrudní kost, ' +
+      '[[cabg|Bypass]] „obchází“ zúžení: štěp přivede krev z aorty nebo z hrudní tepny do věnčité tepny až za místo zúžení nebo uzávěru. Operuje se v celkové anestezii, obvykle přes hrudní kost, ' +
       'často s pomocí mimotělního oběhu. Typicky se našívají 2–4 bypassy najednou.',
     steps: [
       {
@@ -93,24 +93,24 @@ export const treatments: Record<TreatmentId, TreatmentInfo> = {
         short: 'Indikace',
         text:
           'Bypass se volí, když jsou zúžené všechny tři hlavní tepny, kmen levé věnčité tepny, u diabetiků, nebo když zúžení nelze dobře řešit stentem. ' +
-          'Na modelu je uzavřená RIA a předpokládejme i zúžení RCX.',
-        watch: 'Uzavřená RIA (tmavý trombus) a tmavá, neprokrvená přední stěna.',
+          'Plánuje se u stabilních nemocných – akutní infarkt se řeší katetrizací. Na modelu je kriticky zúžená RIA a předpokládejme i zúžení RCX.',
+        watch: 'Velký plát v RIA, za ním slabý průtok a nedokrvená přední stěna; na EKG deprese ST.',
       },
       {
         title: 'Odběr štěpů',
         short: 'Odběr štěpů',
         text:
-          'Nejlepší štěp je [[a-mammaria|levá vnitřní hrudní tepna (LIMA)]]: chirurg ji uvolní od zadní plochy hrudní stěny, ale horní konec nechá napojený na podklíčkovou tepnu. ' +
+          'Nejlepší štěp je [[a-mammaria|levá vnitřní hrudní tepna (LIMA)]]: chirurg ji uvolní od vnitřní plochy přední hrudní stěny, ale horní konec nechá napojený na podklíčkovou tepnu. ' +
           'Jako další štěp slouží úsek [[v-saphena|velké povrchové žíly]] z dolní končetiny, případně tepna z předloktí (a. radialis).',
         watch: 'Na modelu se objevuje LIMA sbíhající po přední hrudní stěně (oranžová) a připravený žilní štěp u aorty.',
       },
       {
-        title: 'Našití štěpů za místo uzávěru',
+        title: 'Našití štěpů za místo zúžení',
         short: 'Našití',
         text:
-          'Dolní konec LIMA se jemnými stehy (tenčími než vlas) našije na RIA **za** uzávěrem. Žilní štěp se jedním koncem našije na vzestupnou aortu a druhým na RCX (nebo RCA) za zúžením. ' +
-          'Uzavřený úsek tepny zůstává na místě – krev ho prostě obejde.',
-        watch: 'LIMA se stáčí k RIA a napojuje se pod trombem; žilní štěp vede z aorty na boční stěnu.',
+          'Dolní konec LIMA se jemnými stehy (tenčími než vlas) našije na RIA **za** zúžením. Žilní štěp se jedním koncem našije na vzestupnou aortu a druhým na RCX (nebo RCA) za zúžením. ' +
+          'Zúžený úsek tepny zůstává na místě – krev ho prostě obejde.',
+        watch: 'LIMA se stáčí k RIA a napojuje se pod plátem; žilní štěp vede z aorty na boční stěnu.',
       },
       {
         title: 'Obnovený tok krve',
@@ -118,7 +118,7 @@ export const treatments: Record<TreatmentId, TreatmentInfo> = {
         text:
           'Po uvolnění svorek proudí krev štěpy do svaloviny. LIMA zůstává průchodná po 10 letech u více než 90 % pacientů, žilní štěpy asi u 50–60 %. ' +
           'Následuje 1–2 týdny hospitalizace, 2–3 měsíce rekonvalescence, trvale [[statin]] a kyselina acetylsalicylová.',
-        watch: 'Částice krve tečou LIMA do RIA za uzávěr, přední stěna se prokrvuje. Původní uzávěr zůstal, ale už nevadí.',
+        watch: 'Částice krve tečou LIMA do RIA za zúžení, přední stěna se prokrvuje. Plát zůstal na místě, ale už nevadí.',
       },
     ],
     when: [
@@ -150,7 +150,7 @@ export const treatments: Record<TreatmentId, TreatmentInfo> = {
         short: 'Podání léku',
         text:
           'Lékař záchranné služby nebo nemocnice podá trombolytikum nitrožilně jako injekci nebo krátkou infuzi. Lék se krví dostane ke sraženině a začne rozkládat fibrinovou síť, která ji drží pohromadě.',
-        watch: 'Tyrkysové částice léku přitékají krví ke trombu.',
+        watch: 'Tyrkysové částice léku přitékají krví k trombu.',
       },
       {
         title: 'Rozpouštění trombu',

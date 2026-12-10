@@ -160,9 +160,9 @@ export function getHeartParams(
       p.ladFlow = 0
       p.bpm = 98
     }
+    if (st >= 4) p.ecg = 'stemi' // úplný uzávěr → elevace ST během minut
     if (st >= 5) {
       p.infarct = 0.5
-      p.ecg = 'stemi'
       p.contractility = 0.8
     }
     if (st >= 6) {
@@ -174,8 +174,15 @@ export function getHeartParams(
 
   if (s.mode === 'lecba') {
     const st = s.treatmentStep
-    // výchozí stav: uzavřená RIA (kromě kardiostimulátoru)
-    if (s.treatment !== 'kardiostimulator') {
+    // výchozí stav: akutní uzávěr RIA (PCI, trombolýza) nebo chronické významné zúžení (plánovaný bypass)
+    if (s.treatment === 'cabg') {
+      p.ladPlaque = 0.78
+      p.ladFlow = 0.3
+      p.infarct = 0.3
+      p.ecg = 'ischemia'
+      p.bpm = 84
+      p.contractility = 0.85
+    } else if (s.treatment !== 'kardiostimulator') {
       p.ladPlaque = 0.72
       p.ladRupture = true
       p.ladThrombus = 1

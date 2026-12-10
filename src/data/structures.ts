@@ -90,7 +90,7 @@ export const structures: Record<StructureId, StructureInfo> = {
     group: 'dutina',
     fn: 'Hlavní pumpa srdce – vhání okysličenou krev do aorty a celého těla (velký oběh).',
     text:
-      'Levá komora má nejsilnější stěnu ze všech dutin (10–15 mm), protože musí překonat tlak v aortě (asi 120 mm Hg). ' +
+      'Levá komora má nejsilnější stěnu ze všech dutin (8–11 mm, tedy asi třikrát silnější než pravá komora), protože musí překonat tlak v aortě (asi 120 mm Hg). ' +
       'Její kuželovitý tvar končí srdečním hrotem (apex). Uvnitř jsou dva [[papilarni-svaly|papilární svaly]], které šlašinkami drží cípy mitrální chlopně. ' +
       'Výkonnost levé komory se vyjadřuje [[ef|ejekční frakcí]] – podílem krve vypuzené jedním stahem.',
     note: 'Přední stěnu a hrot zásobuje RIA (LAD), spodní stěnu většinou RCA, boční stěnu RCX. Podle uzavřené tepny proto vznikají „přední“, „spodní“ nebo „boční“ infarkty.',
@@ -149,7 +149,7 @@ export const structures: Record<StructureId, StructureInfo> = {
     fn: 'Poloměsíčitá chlopeň mezi levou komorou a aortou.',
     text:
       'Tři semilunární cípy se otevírají při vypuzení krve z levé komory a zavírají se na začátku diastoly. ' +
-      'Těsně nad cípy jsou tři rozšíření (Valsalvovy siny), ze dvou z nich odstupují věnčité tepny. Věnčité tepny se tedy plní hlavně v diastole, kdy se cípy zavřou.',
+      'Těsně nad cípy jsou tři rozšíření (Valsalvovy siny), ze dvou z nich odstupují věnčité tepny. Věnčité tepny se plní hlavně v diastole: při systole je stažená svalovina stlačuje, v diastole povolí a krev z aorty do nich volně vtéká.',
     note: 'Aortální [[stenoza|stenóza]] je nejčastější chlopenní vada vyžadující operaci nebo katetrizační náhradu (TAVI).',
   },
 
@@ -180,7 +180,7 @@ export const structures: Record<StructureId, StructureInfo> = {
     text:
       'Kmen plicnice odstupuje z pravé komory, běží vzhůru a dozadu a dělí se na pravou a levou plicní tepnu. ' +
       'Tlak v plicním oběhu je nízký (asi 25/10 mm Hg), proto má plicnice tenčí stěnu než aorta.',
-    note: 'Ucpání větve plicnice krevní sraženinou z žil nohou se nazývá plicní embolie.',
+    note: 'Ucpání větve plicnice krevní sraženinou ze žil nohou se nazývá plicní embolie.',
   },
   'plicni-zily': {
     id: 'plicni-zily',
@@ -201,7 +201,7 @@ export const structures: Record<StructureId, StructureInfo> = {
     text:
       'Z levé komory vystupuje vzestupná aorta, která se stáčí v aortální oblouk (z něj odstupují tepny pro hlavu a horní končetiny) a pokračuje jako sestupná aorta hrudníkem a břichem. ' +
       'Pružná stěna aorty se při systole roztáhne a v diastole se smrští, čímž udržuje plynulý tok krve („pružníkový efekt“).',
-    note: 'Roztažení aorty na více než 5 cm se nazývá aneurysma a hrozí prasknutím.',
+    note: 'Rozšíření aorty na více než jedenapůlnásobek normálního průměru se nazývá aneurysma (výduť); od šířky kolem 5–5,5 cm výrazně roste riziko prasknutí a zvažuje se operace.',
   },
 
   ria: {
@@ -258,7 +258,7 @@ export const structures: Record<StructureId, StructureInfo> = {
     fn: 'Zpomalí vzruch o asi 0,1 s, aby se komory stihly naplnit, a chrání je před příliš rychlým rytmem síní.',
     text:
       'Leží ve spodní části mezisíňové přepážky u ústí koronárního sinu. Je jediným elektrickým spojením mezi síněmi a komorami – jinde je odděluje vazivový skelet. ' +
-      'Zdržení v AV uzlu tvoří na EKG úsek PQ. Při fibrilaci síní AV uzel „filtruje“ stovky impulzů za minutu a k komorám pustí jen část.',
+      'Zdržení v AV uzlu tvoří na EKG úsek PQ. Při fibrilaci síní AV uzel „filtruje“ stovky impulzů za minutu a ke komorám pustí jen část.',
   },
   'hisuv-svazek': {
     id: 'hisuv-svazek',

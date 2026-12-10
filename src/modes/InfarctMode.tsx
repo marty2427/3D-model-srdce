@@ -10,15 +10,15 @@ import { useHeartParams } from '../three/params'
 const STEP_SECONDS = 8
 
 /** Automatické přehrávání kroků. */
-function useAutoAdvance(enabled: boolean, step: number, max: number, setStep: (s: number) => void, stop: () => void) {
+function useAutoAdvance(enabled: boolean, step: number, max: number, setStep: (s: number) => void, setAuto: (a: boolean) => void) {
   useEffect(() => {
     if (!enabled) return
     const id = window.setTimeout(() => {
-      if (step >= max) stop()
+      if (step >= max) setAuto(false)
       else setStep(step + 1)
     }, STEP_SECONDS * 1000)
     return () => window.clearTimeout(id)
-  }, [enabled, step, max, setStep, stop])
+  }, [enabled, step, max, setStep, setAuto])
 }
 
 export function InfarctTimeline() {
@@ -29,7 +29,7 @@ export function InfarctTimeline() {
   // v tomto režimu znamená "playing" automatický posun kroků; srdce tepe vždy
   const auto = useStore((s) => s.autoSteps)
   const setAuto = useStore((s) => s.setAutoSteps)
-  useAutoAdvance(auto, step, infarctSteps.length - 1, setStep, () => setAuto(false))
+  useAutoAdvance(auto, step, infarctSteps.length - 1, setStep, setAuto)
   useEffect(() => {
     if (!playing) setPlaying(true)
   }, [playing, setPlaying])

@@ -75,7 +75,7 @@ export function DiseasePanel() {
       <div className="text-sm leading-relaxed">
         <h2 className="text-lg font-bold">Nemoci srdce</h2>
         <p className="mt-2">Vyberte v levém menu patologii. Projeví se přímo na 3D modelu (zúžená tepna, odumřelá stěna, chvějící se síně, rozšířené komory, vadná chlopeň) i na EKG křivce pod modelem.</p>
-        <p className="mt-2 text-muted">Kardiovaskulární nemoci jsou v Česku příčinou asi 40 % všech úmrtí – většině z nich lze předcházet.</p>
+        <p className="mt-2 text-muted">Kardiovaskulární nemoci jsou v Česku nejčastější příčinou smrti – připadá na ně více než třetina všech úmrtí – většině z nich lze předcházet.</p>
       </div>
     )
   }

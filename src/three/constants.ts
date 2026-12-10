@@ -7,11 +7,11 @@ export const colors = {
   atrium: '#bd5d5a',
   cavityOxy: '#7a1a1a',
   cavityDeoxy: '#3a2f6e',
-  artery: '#d9403a',
-  vein: '#4b6fd6',
-  pulmonaryArtery: '#5b76d8',
-  pulmonaryVein: '#d6524c',
-  coronary: '#ff6a5b',
+  artery: '#c0423c',
+  vein: '#3f58a8',
+  pulmonaryArtery: '#5568b4',
+  pulmonaryVein: '#bf5650',
+  coronary: '#e25a4c',
   valve: '#f1d9c7',
   conduction: '#ffd166',
   ischemia: '#6b1f2a',
@@ -30,15 +30,3 @@ export interface PickState {
   selected: boolean
 }
 export const PickContext = createContext<PickState>({ hovered: false, selected: false })
-
-/**
- * Sdílené uniformy deformace stěny srdce: síně a komory se stahují s různým měřítkem kolem
- * síňokomorové roviny; váha přechodu se počítá z výšky vrcholu, takže šev zůstává spojitý.
- */
-export const deformUniforms = {
-  uScaleV: { value: new THREE.Vector3(1, 1, 1) },
-  uScaleA: { value: new THREE.Vector3(1, 1, 1) },
-  uPivotV: { value: 0.35 },
-  uPivotA: { value: 0.4 },
-}
-

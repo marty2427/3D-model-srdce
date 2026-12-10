@@ -53,7 +53,8 @@ export function Timeline({
     return () => cancelAnimationFrame(raf)
   }, [progressFn])
 
-  const canBack = current > 0 || (allowFree && current === -1)
+  // z prvního kroku vede „zpět“ do volného běhu (pokud ho režim má)
+  const canBack = current > 0 || (allowFree && current === 0)
   const canFwd = current < steps.length - 1
 
   return (
@@ -77,7 +78,7 @@ export function Timeline({
                 onClick={() => onSpeed(s)}
                 className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium ${speed === s ? 'bg-accent text-white' : 'text-muted hover:text-ink'}`}
               >
-                {s}×
+                {s.toLocaleString('cs-CZ')}×
               </button>
             ))}
           </div>
@@ -94,7 +95,8 @@ export function Timeline({
                 type="button"
                 onClick={() => onStep(i)}
                 style={w ? { width: w, flex: 'none' } : undefined}
-                className={`line-clamp-2 min-w-0 flex-1 border px-1.5 text-left text-[10px] leading-[1.15] transition-colors sm:text-[11px] ${
+                aria-pressed={i === current}
+                className={`line-clamp-2 min-w-[30px] flex-1 border px-1.5 text-left text-[10px] leading-[1.15] transition-colors sm:text-[11px] ${
                   i === current ? 'border-accent/70 bg-accent/25 text-white' : 'border-line bg-panel-2 text-muted hover:text-ink'
                 }`}
                 title={s.name}

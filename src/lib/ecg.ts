@@ -44,7 +44,7 @@ export function ecgSample(p: number, kind: EcgKind, time: number): number {
       return P + Q + R + S + T
     case 'paced':
       // stimulační hrot před širokým QRS
-      return g(p, 0.128, 0.0025, 0.55) + g(p, 0.15, 0.02, 0.8) + g(p, 0.19, 0.018, -0.35) + g(p, 0.46, 0.05, -0.2)
+      return g(p, 0.128, 0.005, 0.55) + g(p, 0.15, 0.02, 0.8) + g(p, 0.19, 0.018, -0.35) + g(p, 0.46, 0.05, -0.2)
   }
 }
 

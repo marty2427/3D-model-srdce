@@ -79,7 +79,7 @@ export const diseases: Record<DiseaseId, DiseaseInfo> = {
     category: 'arytmie',
     short: 'Nejčastější arytmie – síně se chaoticky chvějí místo pravidelného stahu.',
     what:
-      'V síních (často u ústí plicních žil) krouží stovky chaotických vzruchů za minutu. Síně se účinně nestahují, jen se „třesou“. [[av-uzel|AV uzel]] propouští k komorám jen část impulzů, ' +
+      'V síních (často u ústí plicních žil) krouží stovky chaotických vzruchů za minutu. Síně se účinně nestahují, jen se „třesou“. [[av-uzel|AV uzel]] propouští ke komorám jen část impulzů, ' +
       'a to zcela nepravidelně. Krev v síních (hlavně v oušku levé síně) stagnuje a mohou v ní vznikat sraženiny – hlavní nebezpečí je **cévní mozková příhoda**.',
     model:
       'Síně se chvějí bez koordinovaného stahu, komory bijí nepravidelně a rychleji. Na EKG chybí vlna P, základní linie je zvlněná a vzdálenosti mezi QRS jsou **zcela nepravidelné**.',
@@ -125,7 +125,7 @@ export const diseases: Record<DiseaseId, DiseaseInfo> = {
       'Levá i pravá komora jsou zvětšené, stěna tenčí a stah viditelně slabší – jen malá část krve je vypuzena. Tep je rychlejší. Na EKG bývá **rozšířený QRS** (blokáda levého raménka) a nižší voltáž.',
     causes: ['Ischemická choroba srdeční a prodělaný infarkt (nejčastější)', 'Dlouholetá hypertenze', 'Kardiomyopatie (dilatační, alkoholová, poinfekční)', 'Chlopenní vady, arytmie, vrozené vady'],
     symptoms: ['Dušnost při námaze, později v klidu a vleže (nutnost spát vpolosedě)', 'Otoky kotníků a bérců, přibývání na váze z tekutiny', 'Únava, snížená výkonnost', 'Noční kašel, časté noční močení, nechutenství'],
-    risks: ['Prodělaný infarkt', 'Neléčená hypertenze', 'Diabetes, obezita', 'Nadměrný alkohol, některé chemoterapeutika', 'Věk'],
+    risks: ['Prodělaný infarkt', 'Neléčená hypertenze', 'Diabetes, obezita', 'Nadměrný alkohol, některá chemoterapeutika', 'Věk'],
     treatment: [
       'Léky prodlužující život: ACE inhibitory/ARNI, [[beta-blokator|betablokátory]], antagonisté mineralokortikoidů, glifloziny',
       'Diuretika na otoky a dušnost, omezení soli a tekutin',

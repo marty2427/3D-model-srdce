@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
 import type { HeartParams } from '../lib/pathology'
 import { heartClock } from '../lib/heartClock'
+import { semilunarOpen } from '../lib/cycle'
 
 const R = 0.8
 const L = 4.6
@@ -138,6 +139,8 @@ function InsetScene({ targets }: SceneProps) {
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1)
     const k = 1 - Math.exp(-dt * 2.2)
+    // čas srdce: při pauze stojí; při zpomalení neklesne pod čitelnou rychlost
+    const hdt = heartClock.dt > 0 ? Math.max(heartClock.dt, dt * 0.45) : 0
     const c = cur.current
     const t = tRef.current
     for (const key of Object.keys(c) as (keyof Targets)[]) c[key] += (t[key] - c[key]) * k
@@ -180,13 +183,14 @@ function InsetScene({ targets }: SceneProps) {
     // krev
     const mesh = bloodRef.current
     if (mesh) {
-      const speed = 1.6 * heartClock.speed * (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(heartClock.phase * Math.PI * 2 - 1)))
+      // věnčité tepny se plní hlavně v diastole; pohyb běží v čase srdce (respektuje pauzu i zpomalení)
+      const speed = 1.9 * (0.4 + 0.6 * (1 - semilunarOpen(heartClock.phase)))
       for (let i = 0; i < N; i++) {
         let x = blood.x[i]
         // průtok: před lézí částice zpomalí, když je tepna uzavřená
         const beforeLesion = x < -len * 0.6
         const localFlow = c.flow < 0.05 ? (beforeLesion ? 0.08 * Math.max(0, -len * 0.6 - x) : x > len * 0.8 ? 0.3 : 0) : 0.15 + 0.85 * c.flow
-        x += dt * speed * blood.v[i] * localFlow
+        x += hdt * speed * blood.v[i] * localFlow
         if (x > L / 2) x = -L / 2
         if (c.flow < 0.05 && x > -len * 0.6 && x < len * 0.8) x = -L / 2 + Math.random() * 0.5
         blood.x[i] = x
@@ -222,7 +226,7 @@ function InsetScene({ targets }: SceneProps) {
     if (lm) {
       lm.visible = c.ldl > 0.02
       for (let i = 0; i < NL; i++) {
-        let x = ldl.x[i] + dt * 0.9
+        let x = ldl.x[i] + hdt * 0.9
         if (x > 0.6) x = -L / 2
         ldl.x[i] = x
         const tt = (ldl.t[i] + heartClock.time * 0.15 + i * 0.37) % 1
@@ -241,7 +245,7 @@ function InsetScene({ targets }: SceneProps) {
     if (dm) {
       dm.visible = c.drug > 0.02
       for (let i = 0; i < NL; i++) {
-        let x = drug.x[i] + dt * 1.4
+        let x = drug.x[i] + hdt * 1.4
         if (x > 0.3) x = -L / 2
         drug.x[i] = x
         const tt = (drug.t[i] + heartClock.time * 0.2 + i * 0.29) % 1
@@ -333,14 +337,14 @@ function InsetScene({ targets }: SceneProps) {
 export function VesselInset({ params, caption }: { params: HeartParams; caption?: string }) {
   const targets = useMemo(() => targetsFrom(params), [params])
   return (
-    <div className="pointer-events-auto relative w-[210px] overflow-hidden rounded-xl border border-line bg-panel/85 shadow-xl shadow-black/40 backdrop-blur sm:w-[340px]">
+    <div className="pointer-events-auto relative w-[210px] overflow-hidden rounded-xl border border-line bg-panel/85 shadow-xl shadow-black/40 backdrop-blur lg:w-[340px] [@media(max-height:520px)]:hidden">
       <div className="flex items-center justify-between gap-2 px-2.5 py-1 text-[11px]">
         <span className="truncate font-semibold text-accent-2">
           Řez RIA <span className="hidden font-normal text-muted sm:inline">· tok →</span>
         </span>
         {caption && <span className="truncate text-muted">{caption}</span>}
       </div>
-      <div className="h-[105px] w-full sm:h-[170px]">
+      <div className="h-[105px] w-full lg:h-[170px]">
         <Canvas camera={{ position: [0, 3.1, 3.5], fov: 30 }} dpr={[1, 1.5]} gl={{ antialias: true }}>
           <ambientLight intensity={0.6} />
           <directionalLight position={[2, 5, 4]} intensity={1.6} />

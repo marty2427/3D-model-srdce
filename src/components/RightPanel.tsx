@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useSyncExternalStore, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { structures } from '../data/structures'
 import { RichText } from './RichText'
@@ -38,6 +38,17 @@ function StructureContent() {
   )
 }
 
+const mq = typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)') : null
+function useIsDesktop() {
+  return useSyncExternalStore(
+    (cb) => {
+      mq?.addEventListener('change', cb)
+      return () => mq?.removeEventListener('change', cb)
+    },
+    () => mq?.matches ?? true,
+  )
+}
+
 /**
  * Výsuvný panel vpravo. Zobrazuje vybranou strukturu, nebo obsah dodaný režimem (`content`).
  */
@@ -46,6 +57,7 @@ export function RightPanel({ content, title }: { content?: ReactNode; title?: st
   const setOpen = useStore((s) => s.setPanelOpen)
   const selected = useStore((s) => s.selected)
   const select = useStore((s) => s.select)
+  const isDesktop = useIsDesktop()
   const hasContent = selected !== null || !!content
   const visible = open && hasContent
 
@@ -54,33 +66,36 @@ export function RightPanel({ content, title }: { content?: ReactNode; title?: st
     select(null)
   }
 
+  const heading = selected ? 'Struktura' : (title ?? 'Vysvětlení')
+  // obsah režimu zůstává připojený i při zobrazení struktury (neztratí rozpracovaný stav, např. záložku)
+  const body = (
+    <PanelBody title={heading} onClose={close}>
+      {selected && <StructureContent />}
+      <div className={selected ? 'hidden' : undefined}>{content}</div>
+    </PanelBody>
+  )
+
+  if (isDesktop)
+    return (
+      // desktop: panel je součástí layoutu a zasouvá se změnou šířky
+      <aside
+        className={`flex shrink-0 flex-col overflow-hidden border-line bg-panel transition-[width] duration-300 ${visible ? 'w-[360px] border-l' : 'w-0'}`}
+        inert={!visible}
+      >
+        <div className="flex min-h-0 w-[360px] flex-1 flex-col">{body}</div>
+      </aside>
+    )
   return (
     <>
-      {/* mobilní podklad */}
-      {visible && <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={close} />}
-      {/* desktop: panel je součástí layoutu a zasouvá se změnou šířky */}
-      <aside
-        className={`hidden shrink-0 overflow-hidden border-line bg-panel transition-[width] duration-300 md:flex md:flex-col ${
-          visible ? 'w-[360px] border-l' : 'w-0'
-        }`}
-        aria-hidden={!visible}
-      >
-        <div className="flex w-[360px] min-h-0 flex-1 flex-col">
-          <PanelBody title={selected ? 'Struktura' : (title ?? 'Vysvětlení')} onClose={close}>
-            {selected ? <StructureContent /> : content}
-          </PanelBody>
-        </div>
-      </aside>
+      {visible && <div className="fixed inset-0 z-30 bg-black/50" onClick={close} />}
       {/* mobil: spodní list */}
       <aside
-        className={`fixed inset-x-0 bottom-0 z-40 flex max-h-[72vh] flex-col rounded-t-2xl border-t border-line bg-panel/95 shadow-2xl shadow-black/50 backdrop-blur transition-transform duration-300 md:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-40 flex max-h-[66vh] flex-col rounded-t-2xl border-t border-line bg-panel/95 pb-[env(safe-area-inset-bottom)] shadow-2xl shadow-black/50 backdrop-blur transition-transform duration-300 ${
           visible ? 'translate-y-0' : 'translate-y-full'
         }`}
-        aria-hidden={!visible}
+        inert={!visible}
       >
-        <PanelBody title={selected ? 'Struktura' : (title ?? 'Vysvětlení')} onClose={close}>
-          {selected ? <StructureContent /> : content}
-        </PanelBody>
+        {body}
       </aside>
     </>
   )

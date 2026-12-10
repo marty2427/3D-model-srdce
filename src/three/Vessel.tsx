@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { tubeFrom, taperedTube, type V3 } from './geometry'
 import { HeartMaterial } from './materials'
 import { useStore } from '../store'
+import type { DeformRegion } from './deform'
 
 interface VesselProps {
   points: V3[]
@@ -20,6 +21,8 @@ interface VesselProps {
   roughness?: number
   metalness?: number
   visible?: boolean
+  region?: DeformRegion
+  inner?: boolean
   animate?: (m: THREE.MeshStandardMaterial, baseEmissive: string, baseIntensity: number, delta: number) => void
 }
 
@@ -40,6 +43,8 @@ export function Vessel({
   roughness,
   metalness,
   visible = true,
+  region,
+  inner,
   animate,
 }: VesselProps) {
   const transparent = useStore((s) => s.transparent)
@@ -60,6 +65,8 @@ export function Vessel({
         roughness={roughness}
         metalness={metalness}
         animate={animate}
+        region={region}
+        inner={inner}
         bump={radius > 0.1 ? 0.006 : 0}
       />
     </mesh>
@@ -67,11 +74,11 @@ export function Vessel({
 }
 
 /** Kulový uzávěr konce cévy (aby trubice nebyla „dutá“) */
-export function VesselCap({ at, radius, color }: { at: V3; radius: number; color: string }) {
+export function VesselCap({ at, radius, color, region }: { at: V3; radius: number; color: string; region?: DeformRegion }) {
   const geo = useMemo(() => new THREE.SphereGeometry(radius, 12, 8), [radius])
   return (
     <mesh geometry={geo} position={at}>
-      <HeartMaterial color={color} />
+      <HeartMaterial color={color} region={region} />
     </mesh>
   )
 }

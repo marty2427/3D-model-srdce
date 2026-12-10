@@ -7,19 +7,38 @@ import type { Ellipsoid, V3 } from './geometry'
  * Z koule se každý vrchol posune po paprsku ze středu na izoplochu; normály se počítají z gradientu.
  */
 
-function ellipsoidSdf(e: Ellipsoid, x: number, y: number, z: number) {
-  const c = Math.cos(-e.rotZ)
-  const s = Math.sin(-e.rotZ)
-  const dx = x - e.center[0]
-  const dy = y - e.center[1]
-  const dz = z - e.center[2]
-  const lx = dx * c - dy * s
-  const ly = dx * s + dy * c
-  const nx = lx / e.scale[0]
-  const ny = ly / e.scale[1]
-  const nz = dz / e.scale[2]
-  const d = Math.sqrt(nx * nx + ny * ny + nz * nz)
-  return (d - 1) * Math.min(e.scale[0], e.scale[1], e.scale[2])
+/** Elipsoid s předpočítanou rotací (SDF se volá miliónkrát). */
+interface Shape {
+  cx: number
+  cy: number
+  cz: number
+  c: number
+  s: number
+  ix: number
+  iy: number
+  iz: number
+  m: number
+}
+function prepare(e: Ellipsoid): Shape {
+  return {
+    cx: e.center[0],
+    cy: e.center[1],
+    cz: e.center[2],
+    c: Math.cos(-e.rotZ),
+    s: Math.sin(-e.rotZ),
+    ix: 1 / e.scale[0],
+    iy: 1 / e.scale[1],
+    iz: 1 / e.scale[2],
+    m: Math.min(e.scale[0], e.scale[1], e.scale[2]),
+  }
+}
+function ellipsoidSdf(e: Shape, x: number, y: number, z: number) {
+  const dx = x - e.cx
+  const dy = y - e.cy
+  const nx = (dx * e.c - dy * e.s) * e.ix
+  const ny = (dx * e.s + dy * e.c) * e.iy
+  const nz = (z - e.cz) * e.iz
+  return (Math.sqrt(nx * nx + ny * ny + nz * nz) - 1) * e.m
 }
 
 function smin(a: number, b: number, k: number) {
@@ -34,6 +53,20 @@ function noise(x: number, y: number, z: number) {
     Math.sin(x * 13.7 + y * 3.1) * Math.sin(z * 11.3 - y * 4.7) * 0.3 +
     Math.sin((x + z) * 21.0) * Math.sin(y * 17.0 + x * 9.0) * 0.2
   )
+}
+
+/** Sloučená ikosaedrická síť je drahá na výrobu – drží se v mezipaměti podle hustoty a jen se kopíruje. */
+const icoCache = new Map<number, THREE.BufferGeometry>()
+function icosphere(detail: number) {
+  let g = icoCache.get(detail)
+  if (!g) {
+    const ico = new THREE.IcosahedronGeometry(1, detail)
+    ico.deleteAttribute('uv')
+    ico.deleteAttribute('normal')
+    g = mergeVertices(ico)
+    icoCache.set(detail, g)
+  }
+  return g.clone()
 }
 
 export interface BlobOptions {
@@ -61,16 +94,15 @@ export interface BlobResult {
 
 export function buildBlob(o: BlobOptions): BlobResult {
   const k = o.k ?? 0.35
+  const shapes = o.shapes.map(prepare)
+  const ns = shapes.length
   const sdf = (x: number, y: number, z: number) => {
-    let d = ellipsoidSdf(o.shapes[0], x, y, z)
-    for (let i = 1; i < o.shapes.length; i++) d = smin(d, ellipsoidSdf(o.shapes[i], x, y, z), k)
+    let d = ellipsoidSdf(shapes[0], x, y, z)
+    for (let i = 1; i < ns; i++) d = smin(d, ellipsoidSdf(shapes[i], x, y, z), k)
     return d
   }
   // rovnoměrná síť bez pólů: ikosaedr sloučený na indexovanou geometrii
-  const ico = new THREE.IcosahedronGeometry(1, o.detail ?? 40)
-  ico.deleteAttribute('uv')
-  ico.deleteAttribute('normal')
-  const base = mergeVertices(ico)
+  const base = icosphere(o.detail ?? 40)
   const pos = base.attributes.position as THREE.BufferAttribute
   const n = pos.count
   const normals = new Float32Array(n * 3)
@@ -94,7 +126,8 @@ export function buildBlob(o: BlobOptions): BlobResult {
     let r0 = 0
     let r1 = 0
     for (let it = 0; it < 400 && t < 4; it++) {
-      const step = Math.min(0.03, Math.max(0.002, -dPrev * 0.5))
+      // přestřelení nevadí – průchod povrchem se dohledá bisekcí v posledním kroku
+      const step = Math.max(0.006, -dPrev * 0.85)
       const tn = t + step
       const d = sdf(ox + dir.x * tn, oy + dir.y * tn, oz + dir.z * tn)
       if (d >= 0) {
@@ -107,7 +140,7 @@ export function buildBlob(o: BlobOptions): BlobResult {
       r0 = t
       r1 = t
     }
-    for (let it = 0; it < 14; it++) {
+    for (let it = 0; it < 16; it++) {
       const rm = (r0 + r1) / 2
       if (sdf(ox + dir.x * rm, oy + dir.y * rm, oz + dir.z * rm) < 0) r0 = rm
       else r1 = rm
@@ -127,8 +160,8 @@ export function buildBlob(o: BlobOptions): BlobResult {
     normals[i * 3 + 2] = nn.z
     let best = 0
     let bd = Infinity
-    for (let s = 0; s < o.shapes.length; s++) {
-      const d = ellipsoidSdf(o.shapes[s], p.x, p.y, p.z)
+    for (let s = 0; s < ns; s++) {
+      const d = ellipsoidSdf(shapes[s], p.x, p.y, p.z)
       dists[i * o.shapes.length + s] = d
       if (d < bd) {
         bd = d

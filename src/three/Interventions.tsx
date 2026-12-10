@@ -10,6 +10,17 @@ import { useParams } from './params'
 import { coronary, curveFrom, graftPaths, ladCurve, type V3 } from './geometry'
 import { useLesionFrame } from './lesion'
 import { heartClock } from '../lib/heartClock'
+import { deformPoint } from './deform'
+
+/** Skupina, která sleduje pohyb bodu na tepajícím srdci (pro objekty bez deformačního shaderu). */
+function BeatFollow({ at, children }: { at: THREE.Vector3 | V3; children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null)
+  const base = useMemo(() => (Array.isArray(at) ? new THREE.Vector3(...at) : at.clone()), [at])
+  useFrame(() => {
+    if (ref.current) deformPoint(ref.current.position.copy(base))
+  })
+  return <group ref={ref}>{children}</group>
+}
 
 
 /** Aterosklerotický plát a trombus v RIA (viditelné na hlavním modelu). */
@@ -39,10 +50,12 @@ export function LadLesion() {
         </Pick>
       )}
       {/* zvýrazňující prstenec kolem léze */}
-      <mesh position={p} quaternion={q}>
-        <torusGeometry args={[0.11, 0.006, 6, 32]} />
-        <meshBasicMaterial color="#ffd166" transparent opacity={0.6} />
-      </mesh>
+      <BeatFollow at={p}>
+        <mesh quaternion={q}>
+          <torusGeometry args={[0.11, 0.006, 6, 32]} />
+          <meshBasicMaterial color="#ffd166" transparent opacity={0.6} />
+        </mesh>
+      </BeatFollow>
     </group>
   )
 }
@@ -55,10 +68,12 @@ export function Stent() {
   const r = 0.03 + 0.03 * params.stent
   return (
     <Pick id="stent">
-      <mesh position={p} quaternion={q} scale={[r, 1, r]}>
+      <BeatFollow at={p}>
+      <mesh quaternion={q} scale={[r, 1, r]}>
         <cylinderGeometry args={[1, 1, 0.3, 10, 5, true]} />
         <meshStandardMaterial color={colors.metal} metalness={0.9} roughness={0.25} wireframe />
       </mesh>
+      </BeatFollow>
     </Pick>
   )
 }
@@ -124,7 +139,7 @@ function GraftFlow({ points, color }: { points: V3[]; color: string }) {
       if (t >= 1) t -= 1
       ts[i] = t
       curve.getPointAt(t, v)
-      dummy.position.copy(v)
+      dummy.position.copy(deformPoint(v))
       dummy.updateMatrix()
       mesh.setMatrixAt(i, dummy.matrix)
     }
@@ -172,10 +187,12 @@ export function Pacemaker() {
         </mesh>
       </group>
       <Vessel points={leadPath} radius={0.025} color="#e3e9f0" segments={64} radial={6} clip={false} alwaysOpaque metalness={0.5} roughness={0.35} />
-      <mesh position={leadPath[leadPath.length - 1]}>
-        <sphereGeometry args={[0.05, 12, 8]} />
-        <meshStandardMaterial ref={tipRef} color="#ffd166" emissive="#ffd166" emissiveIntensity={0.3} />
-      </mesh>
+      <BeatFollow at={leadPath[leadPath.length - 1]}>
+        <mesh>
+          <sphereGeometry args={[0.05, 12, 8]} />
+          <meshStandardMaterial ref={tipRef} color="#ffd166" emissive="#ffd166" emissiveIntensity={0.3} />
+        </mesh>
+      </BeatFollow>
     </Pick>
   )
 }

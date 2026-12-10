@@ -3,7 +3,7 @@
  *   0.00–0.15  systola síní (vlna P, stah síní)
  *   0.15–0.20  izovolumická kontrakce komor (QRS, všechny chlopně zavřené)
  *   0.20–0.45  ejekce (poloměsíčité chlopně otevřené)
- *   0.45–0.52  izovolumická relaxace (vlna T)
+ *   0.45–0.52  izovolumická relaxace (konec vlny T)
  *   0.52–1.00  plnění komor (AV chlopně otevřené)
  */
 export interface CyclePhase {
@@ -48,7 +48,7 @@ export const cyclePhases: CyclePhase[] = [
     from: 0.45,
     to: 0.52,
     text:
-      'Komory se uvolňují (vlna T), tlak v nich klesá pod tlak v tepnách a poloměsíčité chlopně se zavřou – 2. ozva. ' +
+      'Komory se uvolňují (doznívá vlna T), tlak v nich klesá pod tlak v tepnách a poloměsíčité chlopně se zavřou – 2. ozva. ' +
       'AV chlopně jsou ještě zavřené. Věnčité tepny se právě teď nejvíce plní krví.',
   },
   {
@@ -75,7 +75,8 @@ export const ventricleContraction = (p: number) =>
 export const atrialContraction = (p: number) => (p < 0.15 ? Math.sin((Math.PI * p) / 0.15) : 0)
 
 /** Otevření AV chlopní 0–1 (zavřené 0.15–0.52) */
-export const avValveOpen = (p: number) => 1 - smoothstep(0.13, 0.17, p) * (1 - smoothstep(0.5, 0.56, p))
+/** AV chlopně zavírá až vzestup tlaku při začátku stahu komor (po QRS). */
+export const avValveOpen = (p: number) => 1 - smoothstep(0.148, 0.185, p) * (1 - smoothstep(0.5, 0.56, p))
 
 /** Otevření poloměsíčitých chlopní 0–1 */
 export const semilunarOpen = (p: number) => smoothstep(0.19, 0.23, p) * (1 - smoothstep(0.43, 0.47, p))
@@ -100,7 +101,7 @@ export const conductionSteps: CyclePhase[] = [
   {
     id: 'atria',
     name: 'Síně – vlna P',
-    from: 0.0,
+    from: 0.035,
     to: 0.09,
     text:
       'Vzruch se šíří svalovinou pravé a poté levé síně rychlostí asi 1 m/s. Síně se stahují. Na EKG vzniká [[p-vlna|vlna P]].',
@@ -141,6 +142,15 @@ export const conductionSteps: CyclePhase[] = [
     to: 0.22,
     text:
       'Celá komorová svalovina se depolarizuje během ~80 ms a stahuje se – [[qrs|komplex QRS]]. Poté následuje úsek ST, kdy jsou všechny komorové buňky depolarizované.',
+  },
+  {
+    id: 'st',
+    name: 'Úsek ST – plató',
+    from: 0.22,
+    to: 0.38,
+    text:
+      'Všechny buňky komor jsou depolarizované a drží se na „plató“ – svalovina je stažená a vypuzuje krev. Protože mezi buňkami není rozdíl napětí, ' +
+      'je na EKG rovný [[st-usek|úsek ST]]. Právě jeho posun nahoru nebo dolů prozrazuje ischemii.',
   },
   {
     id: 'repol',

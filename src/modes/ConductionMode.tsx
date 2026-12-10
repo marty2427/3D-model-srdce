@@ -30,7 +30,15 @@ function useLiveConductionStep() {
   return idx
 }
 
-const progressFn = () => heartClock.phase
+/** Kroky mají na ose stejnou šířku, proto se ukazatel mapuje po úsecích (ne lineárně s fází). */
+const progressFn = () => {
+  const p = heartClock.phase
+  const n = conductionSteps.length
+  let i = -1
+  for (let k = 0; k < n; k++) if (p >= conductionSteps[k].from && p < conductionSteps[k].to) i = k
+  if (i < 0) return p > 0.5 ? 1 : 0
+  return (i + (p - conductionSteps[i].from) / (conductionSteps[i].to - conductionSteps[i].from)) / n
+}
 
 export function ConductionTimeline() {
   const playing = useStore((s) => s.playing)
@@ -38,6 +46,7 @@ export function ConductionTimeline() {
   const speed = useStore((s) => s.speed)
   const setSpeed = useStore((s) => s.setSpeed)
   const cycleStep = useStore((s) => s.cycleStep)
+  const heartPaused = useStore((s) => s.heartPaused)
   const setCycleStep = useStore((s) => s.setCycleStep)
   const live = useLiveConductionStep()
   const current = cycleStep ?? live
@@ -54,7 +63,7 @@ export function ConductionTimeline() {
     if (cycleStep !== null) {
       setCycleStep(null)
       setPlaying(true)
-    } else setPlaying(!playing)
+    } else setPlaying(heartPaused ? true : !playing)
   }
 
   return (
@@ -62,7 +71,7 @@ export function ConductionTimeline() {
       steps={conductionSteps.map((p) => ({ name: p.name }))}
       current={current}
       onStep={onStep}
-      playing={playing && cycleStep === null}
+      playing={playing && cycleStep === null && !heartPaused}
       onPlayToggle={onPlayToggle}
       speed={speed}
       speeds={SPEEDS}

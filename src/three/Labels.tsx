@@ -9,11 +9,12 @@ export function Labels({ only, cutaway }: { only?: LabelDef['layer'][]; cutaway:
   const layers = useStore((s) => s.layers)
   const select = useStore((s) => s.select)
   const selected = useStore((s) => s.selected)
+  const mode = useStore((s) => s.mode)
   if (!layers.popisky) return null
   return (
     <>
       {labelDefs
-        .filter((l) => (only ? only.includes(l.layer) : layers[l.layer]))
+        .filter((l) => (only ? only.includes(l.layer) : l.layer === 'prevodni' ? layers.prevodni || mode === 'prevodni' : layers[l.layer]))
         .filter((l) => !l.cutOnly || cutaway)
         .map((l) => (
           <Html key={l.id} position={l.at} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
